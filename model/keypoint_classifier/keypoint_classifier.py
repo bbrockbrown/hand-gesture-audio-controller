@@ -1,9 +1,19 @@
-#!/usr/bin/env python
-# -*- coding: utf-8 -*-
 import numpy as np
 import tensorflow as tf
 
-
+# keypoint_classifier_label.csv determines each label (hand gesture):
+    # 0 = Open (Pause)
+    # 1 = Close (Reset all sound settings)
+    # 2 = Pointer (Used for sound manipulation)
+        # >> Clockwise motion = fast forward
+        # >> Counter-clockwise motion = rewind
+    # 3 = OK (Play)
+    # 4 = Peace sign (Save current sound setting)
+    # 5 = Rock on (Adjust pitch)
+    # 6 = Shaka (Adjust filter)
+    # 7 = (Adjust reverb)
+    # 8 = (Adjust ???)
+    # 9 = 
 class KeyPointClassifier(object):
     def __init__(
         self,

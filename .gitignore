@@ -60,5 +60,6 @@ venv.bak/
 
 # History
 .history
+.ipynb_checkpoints
 
 .DS_Store
