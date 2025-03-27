@@ -1,7 +1,8 @@
-# Byte-compiled / optimized / DLL files
+# Byte-compiled / optimized / DLL files / Dependencies
 __pycache__/
 *.py[cod]
 *$py.class
+pyo/
 
 # C extensions
 *.so

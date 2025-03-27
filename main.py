@@ -2,8 +2,9 @@ import csv
 import copy
 import argparse
 import itertools
-from collections import Counter
 from collections import deque
+from collections import Counter as CollectionsCounter
+from pyo import *
 
 import cv2
 import numpy as np
@@ -45,10 +46,26 @@ def main():
   min_tracking_confidence = args.min_tracking_confidence
   use_brect = True
   
-  # camera setup
+  # Camera setup
   cap = cv2.VideoCapture(cap_device)
   cap.set(cv2.CAP_PROP_FRAME_WIDTH, cap_width)
   cap.set(cv2.CAP_PROP_FRAME_HEIGHT, cap_height)
+  
+  # Wait for camera to be ready
+  ret, _ = cap.read()
+  if not ret:
+    print("Failed to initialize camera")
+    return
+  
+  # Audio setup (after camera is ready)
+  s = Server().boot()
+  s.start()
+  audio = SfPlayer("test_audios/club_classics_xcx.wav", loop=True, mul=0.5)
+  audio.out()
+  
+  # Audio control variables
+  is_playing = True
+  last_gesture = None
   
   # initialize and load model
   mp_hands = mp.solutions.hands
@@ -130,6 +147,27 @@ def main():
 
         # Hand sign classification
         hand_sign_id = keypoint_classifier(pre_processed_landmark_list)
+        current_gesture = keypoint_classifier_labels[hand_sign_id]
+        
+        # Audio control based on gestures
+        if current_gesture != last_gesture:
+          print(f"Gesture changed from {last_gesture} to {current_gesture}")
+          if current_gesture == "Open" and is_playing:
+            print("Pausing audio...")
+            audio.setSpeed(0)
+            is_playing = False
+          elif current_gesture == "OK" and not is_playing:
+            print("Resuming audio...")
+            audio.setSpeed(1)
+            is_playing = True
+          last_gesture = current_gesture
+        
+        # Add audio state to debug info
+        audio_state = "Playing" if is_playing else "Paused"
+        cv2.putText(debug_image, f"Audio: {audio_state}", (10, 150),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1,
+                    cv2.LINE_AA)
+        
         if hand_sign_id == 2:  # Point gesture
           point_history.append(landmark_list[8])
         else:
@@ -144,7 +182,7 @@ def main():
 
         # Calculates the gesture IDs in the latest detection
         finger_gesture_history.append(finger_gesture_id)
-        most_common_fg_id = Counter(
+        most_common_fg_id = CollectionsCounter(
             finger_gesture_history).most_common()
 
         # Drawing part
