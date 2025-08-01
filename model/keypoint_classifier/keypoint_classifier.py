@@ -8,12 +8,11 @@ import tensorflow as tf
         # >> Clockwise motion = fast forward
         # >> Counter-clockwise motion = rewind
     # 3 = OK (Play)
-    # 4 = Peace sign (Save current sound setting)
+    # 4 = Thumbs up (Save current sound setting)
     # 5 = Rock on (Adjust pitch)
-    # 6 = Shaka (Adjust filter)
-    # 7 = (Adjust reverb)
-    # 8 = (Adjust ???)
-    # 9 = 
+    # 6 = Shaka (Adjust low pass filter)
+    # 7 = Peace sign (Adjust high pass filter)
+    # 8 = holding up number 3 (Adjust reverb)
 class KeyPointClassifier(object):
     def __init__(
         self,
